@@ -2,7 +2,7 @@ import { obtenerClima } from "../lib/clima.js";
 
 export default async function handler(req, res) {
   const { CRON_SECRET, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
-  if (!CRON_SECRET || req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
+    if (!CRON_SECRET || (req.headers.authorization !== `Bearer ${CRON_SECRET}` && req.query.clave !== CRON_SECRET)) {
     return res.status(401).json({ error: "No autorizado" });
   }
   try {
