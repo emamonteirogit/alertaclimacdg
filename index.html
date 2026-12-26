@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El clima en Cañada de Gómez</title>
+<style>
+  :root { color-scheme: light dark; --fondo:#dcebf5; --tinta:#10324a; --hoja:#fff; --sol:#f2b705; }
+  @media (prefers-color-scheme: dark) { :root { --fondo:#0d2233; --tinta:#e6f1f8; --hoja:#16354c; } }
+  body { margin:0; background:var(--fondo); color:var(--tinta); font:1.05rem/1.5 system-ui, sans-serif; }
+  main { max-width:28rem; margin:auto; padding:1.5rem; }
+  h1 { font-size:1.6rem; line-height:1.2; }
+  #temp { font-size:4rem; font-weight:800; margin:.5rem 0; }
+  ul { list-style:none; padding:0; }
+  li { background:var(--hoja); border-left:.4rem solid var(--sol); padding:.8rem 1rem; margin:.6rem 0; }
+  a { display:block; background:#128c4a; color:#fff; text-align:center; padding:1rem; border-radius:.6rem; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>El clima de hoy en Cañada de Gómez</h1>
+  <div id="temp"></div>
+  <p id="detalle">Cargando el pronóstico…</p>
+  <ul id="consejos"></ul>
+  <a id="canal" hidden target="_blank" rel="noopener">Unirme al canal para recibir el aviso</a>
+  <p><small>Datos: <a style="display:inline;background:none;color:inherit;padding:0;text-decoration:underline" href="https://open-meteo.com">Open-Meteo</a></small></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+fetch("/api/clima").then(r => { if (!r.ok) throw 0; return r.json(); }).then(c => {
+  $("temp").textContent = `${c.icono} ${c.max}°`;
+  $("detalle").textContent = `${c.cielo}. Mínima ${c.min}°, lluvia ${c.lluvia}%, ráfagas ${c.rafagas} km/h.`;
+  for (const t of c.consejos) $("consejos").append(Object.assign(document.createElement("li"), { textContent: t }));
+  if (c.canal) { $("canal").href = c.canal; $("canal").hidden = false; }
+}).catch(() => $("detalle").textContent = "No se pudo cargar el pronóstico. Recargá la página.");
+</script>
+</body>
+</html>
